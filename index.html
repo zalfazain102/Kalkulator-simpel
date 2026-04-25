@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧮 Kalkulator Sederhana</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(45deg, #ffffff, #707070, #000000);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #131313;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .screen {
+            background: #393939;
+            color: white;
+            font-size: 2.5em;
+            padding: 20px;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 70px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.3);
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-number {
+            background: #ffffff;
+            color: rgb(0, 0, 0);
+        }
+
+        .btn-number:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-operator {
+            background: #ff1900;
+            color: white;
+        }
+
+        .btn-operator:hover {
+            background: #ff0000;
+            transform: translateY(-2px);
+        }
+
+        .btn-equals {
+            background: #ff6f00;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-equals:hover {
+            background: #ff6f00;
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: #ff0000;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #ff0000;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .calculator {
+                padding: 20px;
+            }
+            .screen {
+                font-size: 2em;
+                padding: 15px;
+            }
+            button {
+                height: 55px;
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="screen" id="screen">0</div>
+        <div class="buttons">
+            <button onclick="clearScreen()" class="btn-clear">C</button>
+            <button onclick="deleteLast()" class="btn-clear">⌫</button>
+            <button onclick="input('/')" class="btn-operator">÷</button>
+            <button onclick="input('*')" class="btn-operator">×</button>
+            
+            <button onclick="input('7')" class="btn-number">7</button>
+            <button onclick="input('8')" class="btn-number">8</button>
+            <button onclick="input('9')" class="btn-number">9</button>
+            <button onclick="input('-')" class="btn-operator">-</button>
+            
+            <button onclick="input('4')" class="btn-number">4</button>
+            <button onclick="input('5')" class="btn-number">5</button>
+            <button onclick="input('6')" class="btn-number">6</button>
+            <button onclick="input('+')" class="btn-operator">+</button>
+            
+            <button onclick="input('1')" class="btn-number">1</button>
+            <button onclick="input('2')" class="btn-number">2</button>
+            <button onclick="input('3')" class="btn-number">3</button>
+            <button onclick="calculate()" class="btn-equals">=</button>
+            
+            <button onclick="input('0')" class="btn-number" style="grid-column: span 2;">0</button>
+            <button onclick="input('.')" class="btn-number">.</button>
+        </div>
+    </div>
+
+    <script>
+        let screen = document.getElementById('screen');
+        let currentInput = '0';
+        let operator = null;
+        let previousInput = null;
+
+        function updateScreen() {
+            screen.textContent = currentInput;
+        }
+
+        function input(value) {
+            if (currentInput === '0' && value !== '.') {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+            updateScreen();
+        }
+
+        function clearScreen() {
+            currentInput = '0';
+            operator = null;
+            previousInput = null;
+            updateScreen();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateScreen();
+        }
+
+        function calculate() {
+            let result;
+            
+            if (previousInput === null) {
+                return;
+            }
+            
+            switch (operator) {
+                case '+':
+                    result = parseFloat(previousInput) + parseFloat(currentInput);
+                    break;
+                case '-':
+                    result = parseFloat(previousInput) - parseFloat(currentInput);
+                    break;
+                case '*':
+                    result = parseFloat(previousInput) * parseFloat(currentInput);
+                    break;
+                case '/':
+                    result = parseFloat(previousInput) / parseFloat(currentInput);
+                    break;
+                default:
+                    return;
+            }
+            
+            currentInput = Math.round(result * 100000000) / 100000000; // Fix floating point
+            operator = null;
+            previousInput = null;
+            updateScreen();
+        }
+
+        // Operator logic
+        document.querySelectorAll('.btn-operator').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const op = this.textContent === '÷' ? '/' : 
+                          this.textContent === '×' ? '*' : this.textContent;
+                
+                if (previousInput === null) {
+                    previousInput = currentInput;
+                } else {
+                    calculate();
+                    previousInput = currentInput;
+                }
+                
+                operator = op;
+                currentInput = '0';
+                updateScreen();
+            });
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '0' && e.key <= '9') {
+                e.preventDefault();
+                input(e.key);
+            } else if (e.key === '.') {
+                e.preventDefault();
+                input('.');
+            } else if (e.key === '+' || e.key === '-') {
+                e.preventDefault();
+                document.querySelector('[onclick="input(\'+\')"]').click();
+            } else if (e.key === '*') {
+                e.preventDefault();
+                document.querySelector('[onclick="input(\'*\')"]').click();
+            } else if (e.key === '/') {
+                e.preventDefault();
+                document.querySelector('[onclick="input(\'/\')"]').click();
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calculate();
+            } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+                clearScreen();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                deleteLast();
+            }
+        });
+
+        // Touch prevention for zoom
+        let lastTouch = 0;
+        document.addEventListener('touchstart', (e) => {
+            const now = new Date().getTime();
+            if (now - lastTouch <= 500) {
+                e.preventDefault();
+            }
+            lastTouch = now;
+        }, { passive: false });
+    </script>
+</body>
+</html>
